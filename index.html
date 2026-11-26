@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist</title>
+<meta name="description" content="Make a wishlist and share it with a link. Free, no signup.">
+<style>
+  :root {
+    --bg: #faf7f2; --card: #fff; --ink: #1f1d1a; --muted: #6f6a62; --line: #e7e1d7;
+    --accent: #d94f30; --accent-ink: #fff; --good: #2f8f5b; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --card: #211f1c; --ink: #f1ede6; --muted: #a39d93; --line: #34312c; --accent: #ff7452; --accent-ink: #1a0e0a; --good: #5cc48a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 80px; }
+  header.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: -.02em; margin-right: auto; text-decoration: none; color: inherit; }
+  .brand span { color: var(--accent); }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button:hover, .btn:hover { border-color: var(--muted); }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .primary:hover { filter: brightness(1.05); border-color: var(--accent); }
+  .ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
+  .ghost:hover { color: var(--ink); border-color: var(--line); }
+  select, input, textarea { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; width: 100%; }
+  select { width: auto; max-width: 220px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 60px; }
+  .title-input { font-size: 30px; font-weight: 800; letter-spacing: -.02em; border: none; background: transparent; padding: 4px 0; border-radius: 0; border-bottom: 2px dashed transparent; }
+  .title-input:hover { border-bottom-color: var(--line); }
+  .title-input:focus { outline: none; border-bottom-color: var(--accent); }
+  h1.title { font-size: 30px; letter-spacing: -.02em; margin: 4px 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid .full { grid-column: 1 / -1; }
+  label.f { display: block; font-size: 13px; color: var(--muted); }
+  label.f input, label.f textarea { margin-top: 4px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .items { display: grid; gap: 12px; }
+  .item { display: grid; grid-template-columns: 96px 1fr auto; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; align-items: start; }
+  .thumb { width: 96px; height: 96px; border-radius: 10px; background: color-mix(in srgb, var(--line) 60%, var(--card)); object-fit: cover; display: grid; place-items: center; font-size: 34px; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .name { font-weight: 700; font-size: 17px; margin: 0; word-break: break-word; }
+  .meta { color: var(--muted); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .price { color: var(--ink); font-weight: 600; }
+  .note { margin: 6px 0 0; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  .tag { font-size: 12px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 1px 8px; border-radius: 99px; }
+  .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .item.bought { opacity: .55; }
+  .item.bought .name { text-decoration: line-through; }
+  .check { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .check input { width: 18px; height: 18px; accent-color: var(--good); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; border: 2px dashed var(--line); border-radius: var(--radius); }
+  .banner { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 18px; font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner p { margin: 0; flex: 1; min-width: 200px; }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); max-width: 520px; width: calc(100% - 32px); padding: 20px; }
+  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog h2 { margin: 0 0 8px; }
+  .linkbox { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; max-height: 120px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .2s; pointer-events: none; font-size: 14px; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .total { color: var(--muted); font-size: 14px; margin: 10px 2px 0; }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .item { grid-template-columns: 64px 1fr; }
+    .thumb { width: 64px; height: 64px; font-size: 24px; }
+    .actions { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; flex-wrap: wrap; }
+    .title-input, h1.title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<dialog id="shareDlg">
+  <h2>Share your list</h2>
+  <p class="sub" style="margin:0">Anyone with this link can see the list. Nothing is uploaded: the whole list lives inside the link.</p>
+  <div class="linkbox" id="shareLink"></div>
+  <p class="sub" id="shareWarn" style="margin:0 0 10px;display:none"></p>
+  <div class="row" style="justify-content:flex-end">
+    <button id="nativeShare" style="display:none">Share…</button>
+    <button id="openShare">Preview</button>
+    <button class="primary" id="copyShare">Copy link</button>
+    <button class="ghost" onclick="shareDlg.close()">Close</button>
+  </div>
+  <p class="sub" style="margin:12px 0 0">If you edit the list later, send a new link. Old links show the old version.</p>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE = 'wishlist.v1';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); };
+
+// ---------- storage ----------
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(STORE)); if (d?.lists?.length) return d; } catch {}
+  const id = uid();
+  return { current: id, lists: [{ id, title: 'My Wishlist', items: [] }] };
+}
+let db = load();
+const save = () => localStorage.setItem(STORE, JSON.stringify(db));
+const cur = () => db.lists.find(l => l.id === db.current) || db.lists[0];
+
+// ---------- link encoding (compressed JSON in the URL hash) ----------
+const b64u = bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pipe(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function encodeList(list) {
+  const slim = { t: list.title, i: list.items.map(it => { const o = { n: it.name }; if (it.url) o.u = it.url; if (it.price) o.p = it.price; if (it.img) o.m = it.img; if (it.note) o.o = it.note; if (it.top) o.s = 1; if (it.qty > 1) o.q = it.qty; return o; }) };
+  const raw = new TextEncoder().encode(JSON.stringify(slim));
+  return b64u(await pipe(raw, new CompressionStream('deflate-raw')));
+}
+async function decodeList(str) {
+  const raw = await pipe(unb64u(str), new DecompressionStream('deflate-raw'));
+  const s = JSON.parse(new TextDecoder().decode(raw));
+  return { title: String(s.t || 'Wishlist'), items: (s.i || []).map(o => ({ id: uid(), name: String(o.n || ''), url: o.u || '', price: o.p || '', img: o.m || '', note: o.o || '', top: !!o.s, qty: o.q || 1 })) };
+}
+const baseUrl = () => location.href.split('#')[0];
+
+// ---------- rendering ----------
+function itemCard(it, mode, idx, total, boughtSet) {
+  const url = safeUrl(it.url), img = safeUrl(it.img), bought = boughtSet?.has(idx);
+  return `<div class="item ${bought ? 'bought' : ''}">
+    <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith('🎁')">` : '🎁'}</div>
+    <div>
+      <p class="name">${esc(it.name)} ${it.top ? '<span class="tag">★ Really want</span>' : ''}</p>
+      <div class="meta">
+        ${it.price ? `<span class="price">${esc(it.price)}</span>` : ''}
+        ${it.qty > 1 ? `<span>× ${it.qty}</span>` : ''}
+        ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host(url) || 'link')} ↗</a>` : ''}
+      </div>
+      ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
+    </div>
+    <div class="actions">
+      ${mode === 'edit' ? `
+        <button class="ghost" data-act="up" data-i="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
+        <button class="ghost" data-act="down" data-i="${idx}" ${idx === total - 1 ? 'disabled' : ''} title="Move down">↓</button>
+        <button class="ghost" data-act="edit" data-i="${idx}">Edit</button>
+        <button class="ghost" data-act="del" data-i="${idx}">Delete</button>`
+      : `${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View</a>` : ''}
+        <label class="check"><input type="checkbox" data-bought="${idx}" ${bought ? 'checked' : ''}> I got this</label>`}
+    </div>
+  </div>`;
+}
+
+let editing = null; // index being edited
+
+function renderEditor() {
+  const list = cur();
+  const it = editing != null ? list.items[editing] : {};
+  $('#app').innerHTML = `
+    <header class="top">
+      <a class="brand" href="${esc(baseUrl())}">wish<span>list</span></a>
+      <select id="listPick" title="Your lists">
+        ${db.lists.map(l => `<option value="${l.id}" ${l.id === list.id ? 'selected' : ''}>${esc(l.title || 'Untitled')}</option>`).join('')}
+        <option value="__new">+ New list</option>
+      </select>
+      <button class="primary" id="shareBtn">Share link</button>
+    </header>
+
+    <input class="title-input" id="title" value="${esc(list.title)}" placeholder="Name your list" aria-label="List title">
+    <p class="sub">${list.items.length} item${list.items.length === 1 ? '' : 's'} · saved on this device · <button class="ghost" id="delList" style="padding:0 4px">delete list</button></p>
+
+    <form class="panel" id="itemForm" autocomplete="off">
+      <div class="grid">
+        <label class="f full">Item name *<input name="name" required maxlength="200" value="${esc(it.name)}" placeholder="e.g. Wireless headphones"></label>
+        <label class="f">Link<input name="url" type="url" value="${esc(it.url)}" placeholder="https://…"></label>
+        <label class="f">Price<input name="price" maxlength="30" value="${esc(it.price)}" placeholder="$49.99"></label>
+        <label class="f">Image URL <span style="opacity:.7">(right-click a product photo → Copy image address)</span><input name="img" type="url" value="${esc(it.img)}" placeholder="https://…jpg"></label>
+        <label class="f">Quantity<input name="qty" type="number" min="1" max="99" value="${it.qty || 1}"></label>
+        <label class="f full">Notes<textarea name="note" maxlength="500" placeholder="Size, colour, any details…">${esc(it.note)}</textarea></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="check"><input type="checkbox" name="top" ${it.top ? 'checked' : ''}> ★ Really want this</label>
+        <span style="flex:1"></span>
+        ${editing != null ? '<button type="button" id="cancelEdit">Cancel</button>' : ''}
+        <button class="primary" type="submit">${editing != null ? 'Save changes' : '+ Add item'}</button>
+      </div>
+    </form>
+
+    <div class="items">
+      ${list.items.length ? list.items.map((x, i) => itemCard(x, 'edit', i, list.items.length)).join('') : '<div class="empty">No items yet. Add the first one above 🎁</div>'}
+    </div>`;
+
+  $('#title').oninput = e => { list.title = e.target.value; save(); $(`#listPick option[value="${list.id}"]`).textContent = list.title || 'Untitled'; };
+  $('#listPick').onchange = e => {
+    if (e.target.value === '__new') { const id = uid(); db.lists.push({ id, title: 'New list', items: [] }); db.current = id; }
+    else db.current = e.target.value;
+    editing = null; save(); renderEditor();
+  };
+  $('#delList').onclick = () => {
+    if (!confirm(`Delete "${list.title}"? This can't be undone.`)) return;
+    db.lists = db.lists.filter(l => l.id !== list.id);
+    if (!db.lists.length) { localStorage.removeItem(STORE); db = load(); }
+    db.current = db.lists[0].id; save(); renderEditor();
+  };
+  $('#itemForm').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = { name: f.get('name').trim(), url: f.get('url').trim(), price: f.get('price').trim(), img: f.get('img').trim(), note: f.get('note').trim(), top: !!f.get('top'), qty: Math.max(1, Math.min(99, +f.get('qty') || 1)) };
+    if (!data.name) return;
+    if (editing != null) { Object.assign(list.items[editing], data); editing = null; toast('Saved'); }
+    else { list.items.push({ id: uid(), ...data }); toast('Added'); }
+    save(); renderEditor(); if (editing == null) $('#itemForm [name=name]').focus();
+  };
+  $('#cancelEdit')?.addEventListener('click', () => { editing = null; renderEditor(); });
+  $('.items').onclick = e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const i = +b.dataset.i, a = b.dataset.act;
+    if (a === 'del') { if (!confirm(`Remove "${list.items[i].name}"?`)) return; list.items.splice(i, 1); editing = null; }
+    if (a === 'up' && i > 0) [list.items[i - 1], list.items[i]] = [list.items[i], list.items[i - 1]];
+    if (a === 'down' && i < list.items.length - 1) [list.items[i + 1], list.items[i]] = [list.items[i], list.items[i + 1]];
+    if (a === 'edit') { editing = i; save(); renderEditor(); $('#itemForm').scrollIntoView({ behavior: 'smooth' }); $('#itemForm [name=name]').focus(); return; }
+    save(); renderEditor();
+  };
+  $('#shareBtn').onclick = openShare;
+}
+
+async function openShare() {
+  const list = cur();
+  if (!list.items.length) return toast('Add an item first');
+  const link = `${baseUrl()}#l=${await encodeList(list)}`;
+  $('#shareLink').textContent = link;
+  const w = $('#shareWarn');
+  if (location.protocol === 'file:') { w.style.display = ''; w.textContent = '⚠️ You opened this as a local file, so this link only works on this computer. Put the app online (free on GitHub Pages / Netlify) for links that work for everyone.'; }
+  else if (link.length > 8000) { w.style.display = ''; w.textContent = `⚠️ This link is very long (${link.length} characters). It works in browsers, but some chat apps cut long links off. Long image URLs take the most space.`; }
+  else w.style.display = 'none';
+  $('#copyShare').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link copied!'); } catch { getSelection().selectAllChildren($('#shareLink')); toast('Press Ctrl+C to copy'); } };
+  $('#openShare').onclick = () => window.open(link, '_blank');
+  const ns = $('#nativeShare');
+  if (navigator.share) { ns.style.display = ''; ns.onclick = () => navigator.share({ title: list.title, url: link }).catch(() => {}); }
+  $('#shareDlg').showModal();
+}
+
+async function renderShared(code) {
+  let list;
+  try { list = await decodeList(code); }
+  catch { $('#app').innerHTML = `<div class="empty">This share link looks broken or got cut off. Ask for the link again.<br><br><a class="btn" href="${esc(baseUrl())}">Make your own list</a></div>`; return; }
+  document.title = `${list.title} · Wishlist`;
+  const key = 'wishlist.bought.' + code.slice(0, 64);
+  const bought = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+  const draw = () => {
+    $('#app').innerHTML = `
+      <header class="top">
+        <a class="brand" href="${esc(baseUrl())}">wish<span>list</span></a>
+        <button id="copyMine">Save a copy</button>
+        <a class="btn primary" href="${esc(baseUrl())}">Make your own</a>
+      </header>
+      <div class="banner"><p>🎁 You're looking at someone's wishlist. Ticking <b>"I got this"</b> only saves on your device, so the list owner won't see it. Handy for keeping track yourself.</p></div>
+      <h1 class="title">${esc(list.title)}</h1>
+      <p class="sub">${list.items.length} item${list.items.length === 1 ? '' : 's'}${bought.size ? ` · ${bought.size} ticked off` : ''}</p>
+      <div class="items">${list.items.length ? list.items.map((x, i) => itemCard(x, 'view', i, list.items.length, bought)).join('') : '<div class="empty">This list is empty.</div>'}</div>`;
+    $('.items').onchange = e => {
+      const i = e.target.dataset.bought; if (i == null) return;
+      e.target.checked ? bought.add(+i) : bought.delete(+i);
+      localStorage.setItem(key, JSON.stringify([...bought])); draw();
+    };
+    $('#copyMine').onclick = () => {
+      const id = uid(); db.lists.push({ id, title: list.title, items: list.items }); db.current = id; save();
+      location.href = baseUrl();
+    };
+  };
+  draw();
+}
+
+function route() {
+  const m = location.hash.match(/^#l=([A-Za-z0-9_-]+)/);
+  if (m) renderShared(m[1]); else { document.title = 'Wishlist'; renderEditor(); }
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
